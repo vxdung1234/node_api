@@ -1,5 +1,14 @@
 const User = require('../models/User');
 
+/**
+ * Get a user by ID.
+ *
+ * @async
+ * @function
+ * @param {import('express').Request} req - The Express request object.
+ * @param {import('express').Response} res - The Express response object.
+ * @returns {Promise<void>} Returns a response with the user data if found, 204 if not found, or an error message.
+ */
 const getUser = async (req, res) => {
     try {
         if(!req?.params?.id) {
@@ -15,6 +24,15 @@ const getUser = async (req, res) => {
     }
 };
 
+/**
+ * Get all users.
+ *
+ * @async
+ * @function
+ * @param {import('express').Request} req - The Express request object.
+ * @param {import('express').Response} res - The Express response object.
+ * @returns {Promise<void>} Returns a response with all users, 204 if none found, or an error message.
+ */
 const getAllUsers = async (req, res) => {
     try {
         const users = await User.find().exec();
@@ -27,6 +45,15 @@ const getAllUsers = async (req, res) => {
     }
 };
 
+/**
+ * Update a user.
+ *
+ * @async
+ * @function
+ * @param {import('express').Request} req - The Express request object.
+ * @param {import('express').Response} res - The Express response object.
+ * @returns {Promise<void>} Returns a response with updated user data, 204/409/500 status as applicable, or an error message.
+ */
 const updateUser = async (req, res) => {
     try {
         if(!req?.body?.id) {
@@ -55,6 +82,15 @@ const updateUser = async (req, res) => {
     }
 };
 
+/**
+ * Delete a user by ID.
+ *
+ * @async
+ * @function
+ * @param {import('express').Request} req - The Express request object.
+ * @param {import('express').Response} res - The Express response object.
+ * @returns {Promise<void>} Returns a response with delete result, 204/500 status as applicable, or an error message.
+ */
 const deleteUser = async (req, res) => {
     try {
         if(!req?.params?.id) {
