@@ -1,3 +1,5 @@
+const bcrypt = require('bcrypt');
+const ROLE_LIST = require('../config/ROLE_LIST');
 const User = require('../models/User');
 
 /**
@@ -46,31 +48,43 @@ const getAllUsers = async (req, res) => {
 };
 
 /**
- * Update a user.
+ * Update a user. A user can update only their own account. An Admin can update any non-Admin account.
  *
  * @async
  * @function
  * @param {import('express').Request} req - The Express request object.
  * @param {import('express').Response} res - The Express response object.
- * @returns {Promise<void>} Returns a response with updated user data, 204/409/500 status as applicable, or an error message.
+ * @returns {Promise<void>} Returns a response with updated user data, 204/400/403/409/500 status as applicable, or an error message.
  */
 const updateUser = async (req, res) => {
     try {
         if(!req?.body?.id) {
             return res.status(400).json({message: 'ID is required'});
         }
-        const user = await User.findOne({ _id: req.body.id}).exec();
+        const { id, username, password } = req.body;
+        if(typeof id !== 'string') {
+            return res.status(400).json({message: 'ID must be a string'});
+        }
+        // Check access before the lookup, so that a 403 does not show if the ID exists.
+        const isAdmin = req.roles?.includes(ROLE_LIST.Admin);
+        if(!isAdmin && id !== req.userId) {
+            return res.sendStatus(403);
+        }
+        if(password && typeof password !== 'string') {
+            return res.status(400).json({message: 'Password must be a string'});
+        }
+        const user = await User.findOne({ _id: id}).exec();
         if(!user) {
             return res.sendStatus(204);
         }
         if(user.roles.Admin) {
             return res.sendStatus(409);
         }
-        if(req.body.username) {
-            user.username = req.body.username;
+        if(username) {
+            user.username = username;
         }
-        if(req.body.password) {
-            user.password = req.body.password;
+        if(password) {
+            user.password = await bcrypt.hash(password, 10);
         }
         const result = await user.save();
         if(!result) {

@@ -13,6 +13,7 @@ const verifyJWT = async (req, res, next) => {
             if(err) {
                 return res.sendStatus(401);
             }
+            req.userId = decoded.UserInfo.id;
             req.username = decoded.UserInfo.username;
             req.roles = decoded.UserInfo.roles;
             next();

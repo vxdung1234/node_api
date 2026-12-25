@@ -1,6 +1,13 @@
 const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 
+// Every JSON response goes through toJSON, so secrets cannot leak from a controller.
+const removeSecrets = (doc, ret) => {
+    delete ret.password;
+    delete ret.refreshToken;
+    return ret;
+};
+
 const userSchema = new Schema({
     username: {
         type: String,
@@ -20,6 +27,8 @@ const userSchema = new Schema({
         Admin: Number
     },
     refreshToken: String
+}, {
+    toJSON: { transform: removeSecrets }
 });
 
 module.exports = mongoose.model('User', userSchema);
