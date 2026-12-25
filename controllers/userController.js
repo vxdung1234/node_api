@@ -48,7 +48,7 @@ const getAllUsers = async (req, res) => {
 };
 
 /**
- * Update a user. A user can update only their own account. An Admin can update any non-Admin account.
+ * Update a user. A user can update their own account. An Admin can also update any non-Admin account.
  *
  * @async
  * @function
@@ -66,8 +66,9 @@ const updateUser = async (req, res) => {
             return res.status(400).json({message: 'ID must be a string'});
         }
         // Check access before the lookup, so that a 403 does not show if the ID exists.
+        const isOwner = id === req.userId;
         const isAdmin = req.roles?.includes(ROLE_LIST.Admin);
-        if(!isAdmin && id !== req.userId) {
+        if(!isOwner && !isAdmin) {
             return res.sendStatus(403);
         }
         if(password && typeof password !== 'string') {
@@ -77,7 +78,7 @@ const updateUser = async (req, res) => {
         if(!user) {
             return res.sendStatus(204);
         }
-        if(user.roles.Admin) {
+        if(user.roles.Admin && !isOwner) {
             return res.sendStatus(409);
         }
         if(username) {

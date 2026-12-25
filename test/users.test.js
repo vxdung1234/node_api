@@ -170,7 +170,14 @@ test('an Admin can update a non-Admin user', async () => {
     assert.equal(store.get(ids.bob).username, 'bob2');
 });
 
-test('an Admin account cannot be updated', async () => {
+test('an Admin can update their own account', async () => {
+    const token = await tokenFor('admin');
+    const res = await request('PUT', '/api/users', { token, body: { id: ids.admin, password: 'new-password' } });
+    assertNoSecrets(res);
+    assert.equal((await login('admin', 'new-password')).status, 200);
+});
+
+test('an Admin cannot update another Admin account', async () => {
     const token = await tokenFor('admin');
     const res = await request('PUT', '/api/users', { token, body: { id: ids.otherAdmin, username: 'x' } });
     assert.equal(res.status, 409);
